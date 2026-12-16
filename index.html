@@ -259,8 +259,8 @@
 
         .cal-grid {
             display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 4px;
             text-align: center;
         }
         .cal-day-name {
@@ -289,14 +289,15 @@
         }
 
         .cal-cell span.digits {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 800;
-            padding: 3px 6px;
+            padding: 3px 2px;
             border-radius: 6px;
-            letter-spacing: 0.5px;
+            letter-spacing: 0px;
             color: #ffffff;
-            display: inline-block;
-            min-width: 34px;
+            display: block;
+            width: 100%;
+            white-space: nowrap;
             text-align: center;
         }
         .color-blanco {
@@ -311,7 +312,10 @@
         .color-libre {
             background-color: transparent;
             color: #94a3b8 !important;
-            font-weight: 500 !important;
+            font-weight: 600 !important;
+            font-size: 0.62rem !important;
+            letter-spacing: -0.4px;
+            padding: 3px 0 !important;
         }
 
         .cal-cell.restricted {
