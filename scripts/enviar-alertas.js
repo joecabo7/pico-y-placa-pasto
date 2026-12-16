@@ -37,9 +37,12 @@ function formatoISO(fechaUTC) {
   return fechaUTC.toISOString().split('T')[0];
 }
 
-function esFinDeSemana(fechaUTC) {
-  const dia = fechaUTC.getUTCDay();
-  return dia === 0 || dia === 6;
+function esDomingo(fechaUTC) {
+  return fechaUTC.getUTCDay() === 0;
+}
+
+function esSabado(fechaUTC) {
+  return fechaUTC.getUTCDay() === 6;
 }
 
 function esFestivo(fechaUTC) {
@@ -47,23 +50,23 @@ function esFestivo(fechaUTC) {
 }
 
 function obtenerGrupoRestriccion(fechaUTC) {
-  if (esFinDeSemana(fechaUTC) || esFestivo(fechaUTC)) return null;
+  if (esDomingo(fechaUTC) || esSabado(fechaUTC) || esFestivo(fechaUTC)) return null;
 
-  let diasSemana = 0;
+  let diasRotacion = 0;
   let actual = new Date(FECHA_SEMILLA.getTime());
   const paso = fechaUTC >= FECHA_SEMILLA ? 1 : -1;
 
   while (actual.getTime() !== fechaUTC.getTime()) {
     if (paso === 1) {
       actual.setUTCDate(actual.getUTCDate() + 1);
-      if (!esFinDeSemana(actual)) diasSemana++;
+      if (!esDomingo(actual)) diasRotacion++;
     } else {
-      if (!esFinDeSemana(actual)) diasSemana--;
+      if (!esDomingo(actual)) diasRotacion--;
       actual.setUTCDate(actual.getUTCDate() - 1);
     }
   }
 
-  const indice = (((INDICE_SEMILLA + diasSemana) % 5) + 5) % 5;
+  const indice = (((INDICE_SEMILLA + diasRotacion) % 5) + 5) % 5;
   return GRUPOS[indice];
 }
 
