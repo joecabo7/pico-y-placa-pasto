@@ -427,31 +427,34 @@
         return `${y}-${m}-${d}`;
     }
 
-    function esDiaHabil(fecha) {
+    function esFinDeSemana(fecha) {
         const dia = fecha.getDay();
-        if (dia === 0 || dia === 6) return false;
-        if (FESTIVOS.has(formatearISO(fecha))) return false;
-        return true;
+        return dia === 0 || dia === 6;
+    }
+
+    function esFestivo(fecha) {
+        return FESTIVOS.has(formatearISO(fecha));
     }
 
     function obtenerDigitosRestringidos(fechaObjetivo) {
         const target = new Date(fechaObjetivo.getFullYear(), fechaObjetivo.getMonth(), fechaObjetivo.getDate());
         const base = new Date(FECHA_SEMILLA.getFullYear(), FECHA_SEMILLA.getMonth(), FECHA_SEMILLA.getDate());
 
-        if (!esDiaHabil(target)) return null;
+        if (esFinDeSemana(target) || esFestivo(target)) return null;
 
-        let diasHabiles = 0;
+        let diasSemana = 0;
         const paso = target >= base ? 1 : -1;
         let cursor = new Date(base);
 
         while (cursor.getTime() !== target.getTime()) {
             cursor.setDate(cursor.getDate() + paso);
-            if (esDiaHabil(cursor)) {
-                diasHabiles += paso;
+            // Avanza en todos los días de lunes a viernes (incluyendo festivos)
+            if (!esFinDeSemana(cursor)) {
+                diasSemana += paso;
             }
         }
 
-        const indiceCiclo = (((INDICE_SEMILLA + diasHabiles) % 5) + 5) % 5;
+        const indiceCiclo = (((INDICE_SEMILLA + diasSemana) % 5) + 5) % 5;
         return CICLOS[indiceCiclo];
     }
 
@@ -666,7 +669,7 @@
                 cell.classList.add('restricted');
             }
 
-            cell.innerHTML = `<span>${d}</span><span class="digits ${claseColor}">${pares ? pares.join('-') : 'Libre'}</span>`;
+            cell.innerHTML = `<span>${d}</span><span class="digits ${claseColor}">${pares ? pares.join('-') : (esFestivo(fechaCelda) ? 'Festivo' : 'Libre')}</span>`;
             gridCal.appendChild(cell);
         }
     }
