@@ -57,7 +57,6 @@
             color: var(--muted);
             font-size: 0.85rem;
             margin: 0 0 16px 0;
-            text-transform: capitalize;
         }
 
         /* Entrada múltiple de placas */
@@ -342,7 +341,7 @@
         <div class="input-group">
             <label for="placa" style="font-size: 0.85rem; color: var(--muted);">Agrega placa de carro o moto (ej. ABC123 o LLI67A)</label>
             <div class="input-row">
-                <input type="text" id="placa" maxlength="6" placeholder="LLI67A">
+                <input type="text" id="placa" maxlength="6" placeholder="PLACA">
                 <button type="button" class="btn-add" id="btn-agregar-placa">+ Agregar</button>
             </div>
             <div class="chips-container" id="lista-placas"></div>
@@ -490,9 +489,10 @@
     const manana = new Date(hoy);
     manana.setDate(hoy.getDate() + 1);
 
-    pFechaActual.textContent = hoy.toLocaleDateString('es-CO', {
+    const fechaTexto = hoy.toLocaleDateString('es-CO', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
+    pFechaActual.textContent = fechaTexto.charAt(0).toUpperCase() + fechaTexto.slice(1);
 
     let mesVisualizado = hoy.getMonth();
     let anioVisualizado = hoy.getFullYear();
