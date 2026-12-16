@@ -64,8 +64,12 @@ function obtenerGrupoRestriccion(fechaUTC) {
   return GRUPOS[indice];
 }
 
+function extraerUltimoNumero(placaTexto) {
+  const match = String(placaTexto).match(/\d(?=[^\d]*$)/);
+  return match ? Number(match[0]) : NaN;
+}
+
 async function ejecutar() {
-  // Calcular la fecha de mañana en hora de Colombia (UTC-5)
   const ahoraColombia = new Date(Date.now() - 5 * 60 * 60 * 1000);
   const mananaUTC = new Date(Date.UTC(
     ahoraColombia.getUTCFullYear(),
@@ -91,14 +95,33 @@ async function ejecutar() {
   const envios = [];
   snapshot.forEach(doc => {
     const data = doc.data();
-    const digito = Number(data.digito);
-    if (grupoManana.digitos.includes(digito) && data.token) {
+    if (!data.token) return;
+
+    let placasAfectadas = [];
+
+    if (Array.isArray(data.placas) && data.placas.length > 0) {
+      placasAfectadas = data.placas.filter(p => {
+        const dig = extraerUltimoNumero(p);
+        return !isNaN(dig) && grupoManana.digitos.includes(dig);
+      });
+    } else if (data.digito !== undefined) {
+      const dig = Number(data.digito);
+      if (grupoManana.digitos.includes(dig)) {
+        placasAfectadas = [data.placa || `terminada en ${dig}`];
+      }
+    }
+
+    if (placasAfectadas.length > 0) {
+      const textoPlacas = placasAfectadas.length === 1
+        ? `Tu placa ${placasAfectadas[0]} tiene`
+        : `Tus placas ${placasAfectadas.join(' y ')} tienen`;
+
       envios.push(
         admin.messaging().send({
           token: data.token,
           notification: {
             title: `🚗 Pico y Placa mañana en Pasto`,
-            body: `Tu placa terminada en ${digito} tiene restricción mañana (${formatoISO(mananaUTC)}) de 7:30 a.m. a 7:00 p.m.`
+            body: `${textoPlacas} restricción mañana (${formatoISO(mananaUTC)}) de 7:30 a.m. a 7:00 p.m.`
           }
         }).catch(err => {
           console.error(`Error enviando a ${doc.id}:`, err.code);
