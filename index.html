@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#091522">
+    <title>Pico y Placa Pasto</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --bg-dark: #091522;
+            --card-dark: rgba(15, 31, 46, 0.82);
+            --card-inner: rgba(30, 41, 59, 0.65);
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --primary: #2563eb;
+            --accent-amber: #f59e0b;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --danger-text: #fca5a5;
+            --danger-border: rgba(239, 68, 68, 0.45);
+            --ok-bg: rgba(16, 185, 129, 0.15);
+            --ok-text: #6ee7b7;
+            --ok-border: rgba(16, 185, 129, 0.45);
+            --warn-bg: rgba(245, 158, 11, 0.15);
+            --warn-text: #fcd34d;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at top right, #0d324d 0%, #091522 55%, #060d15 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Tarjeta superior estilo Estado de Hoy */
+        .estado-wrapper {
+            background: var(--card-dark);
+            border: 1px solid var(--border-subtle);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(8px);
+        }
+        .estado-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 8px;
+        }
+        .estado-titulo {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+        }
+        .badge-actualizado {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 4px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* Tarjeta principal color crema/marfil */
+        .tarjeta-restriccion {
+            background: #fbf6ec;
+            border-radius: 18px;
+            padding: 22px 24px;
+            color: #1e293b;
+            margin-bottom: 16px;
+            transition: all 0.25s ease;
+        }
+        .tarjeta-restriccion.libre {
+            background: #ecfdf5;
+        }
+        .alerta-linea {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9a6700;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+        }
+        .tarjeta-restriccion.libre .alerta-linea {
+            color: #047857;
+        }
+        .subtexto-restriccion {
+            margin: 0 0 16px 0;
+            font-size: 0.98rem;
+            color: #334155;
+            font-weight: 500;
+        }
+        .digitos-hoy {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .digito-box {
+            width: 60px;
+            height: 64px;
+            background: var(--accent-amber);
+            color: #ffffff;
+            font-size: 1.85rem;
+            font-weight: 800;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.28);
+        }
+        .pills-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .info-pill {
+            background: #f1e8d7;
+            color: #645844;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        /* Sección Grupos de Placas */
+        .grupos-contenedor {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+        .grupos-titulo {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .grupos-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .grupo-item {
+            background: var(--card-inner);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 12px;
+            padding: 10px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s, border-color 0.2s, background 0.2s;
+        }
+        .grupo-item.activo-hoy {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: var(--accent-amber);
+            transform: translateY(-2px);
+        }
+        .barra-color {
+            width: 24px;
+            height: 5px;
+            border-radius: 999px;
+        }
+        .color-0-1 { background: #10b981; }
+        .color-2-3 { background: #e2e8f0; }
+        .color-4-5 { background: #ef4444; }
+        .color-6-7 { background: #f59e0b; }
+        .color-8-9 { background: #0ea5e9; }
+        .grupo-num {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Tarjetas oscuras unificadas */
+        .card {
+            background: var(--card-dark);
+            border: 1px solid var(--border-subtle);
+            padding: 20px;
+            border-radius: 22px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(8px);
+        }
+        h1 {
+            font-size: 1.35rem;
+            margin: 0 0 4px 0;
+            text-align: center;
+            color: #ffffff;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin: 0 0 16px 0;
+        }
+
+        /* Entrada múltiple de placas */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .input-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            width: 100%;
+        }
+        input[type="text"] {
+            width: 165px;
+            padding: 10px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-align: center;
+            text-transform: uppercase;
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            border-radius: 12px;
+            letter-spacing: 2px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]::placeholder {
+            color: #475569;
+        }
+        input[type="text"]:focus {
+            border-color: #38bdf8;
+        }
+        .btn-add {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 0 18px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-add:hover {
+            background: #1d4ed8;
+        }
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .plate-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #f8fafc;
+            padding: 6px 10px 6px 12px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        .veh-icon {
+            width: 17px;
+            height: 17px;
+            stroke: #38bdf8;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .plate-chip small {
+            font-weight: 600;
+            color: #94a3b8;
+        }
+        .plate-chip button {
+            background: rgba(148, 163, 184, 0.25);
+            color: #f8fafc;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            margin-left: 2px;
+            transition: background 0.2s;
+        }
+        .plate-chip button:hover {
+            background: #ef4444;
+        }
+
+        /* Cajas de estado personal Hoy / Mañana */
+        .status-box {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            line-height: 1.4;
+        }
+        .status-danger {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border-color: var(--danger-border);
+        }
+        .status-ok {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+            border-color: var(--ok-border);
+        }
+        .status-neutral {
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            border-color: rgba(148, 163, 184, 0.15);
+        }
+
+        .tomorrow-banner {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            text-align: center;
+            font-weight: 600;
+            line-height: 1.4;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        /* Sección Notificaciones */
+        .notif-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn:disabled { background: #475569; cursor: not-allowed; }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            margin-top: 8px;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.13);
+        }
+
+        /* Calendario y Barra de Convenciones */
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .cal-header button {
+            background: rgba(255, 255, 255, 0.07);
+            color: #f1f5f9;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .cal-header button:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .legend-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: rgba(30, 41, 59, 0.75);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-blanco   { background: #ffffff; border: 1.5px solid #475569; }
+        .dot-rojo     { background: #ef4444; }
+        .dot-amarillo { background: #f59e0b; }
+        .dot-azul     { background: #0ea5e9; }
+        .dot-verde    { background: #10b981; }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 5px;
+            text-align: center;
+        }
+        .cal-day-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding-bottom: 4px;
+        }
+        .cal-cell {
+            padding: 8px 3px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .cal-cell > span:first-child {
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+        .cal-cell.empty {
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .cal-cell span.digits {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 2px;
+            border-radius: 6px;
+            letter-spacing: 0px;
+            color: #ffffff;
+            display: block;
+            width: 100%;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .color-blanco {
+            background-color: #f8fafc;
+            color: #0f172a !important;
+        }
+        .color-rojo     { background-color: #dc2626; }
+        .color-amarillo { background-color: #d97706; }
+        .color-azul     { background-color: #0284c7; }
+        .color-verde    { background-color: #16a34a; }
+        .color-libre {
+            background-color: transparent;
+            color: #64748b !important;
+            font-weight: 600 !important;
+            font-size: 0.62rem !important;
+            letter-spacing: -0.4px;
+            padding: 3px 0 !important;
+        }
+
+        .cal-cell.restricted {
+            background: rgba(239, 68, 68, 0.2);
+            outline: 2px solid #ef4444;
+        }
+        .cal-cell.today {
+            outline: 2.5px solid #38bdf8;
+        }
+
+        .small-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .estado-wrapper, .card { padding: 15px; border-radius: 18px; }
+            .tarjeta-restriccion { padding: 18px; }
+            .grupos-grid { gap: 6px; }
+            .grupo-num { font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Tarjeta Superior: Estado de Hoy y Grupos de Placas -->
+    <section class="estado-wrapper">
+        <div class="estado-header">
+            <span class="estado-titulo">ESTADO DE HOY</span>
+            <span class="badge-actualizado" id="badge-fecha-hoy">Actualizado</span>
+        </div>
+
+        <!-- Tarjeta principal clara -->
+        <div class="tarjeta-restriccion" id="tarjeta-hoy">
+            <div class="alerta-linea" id="estado-alerta">
+                <svg id="icono-estado-hoy" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <span id="texto-estado-titulo">HOY HAY RESTRICCI&Oacute;N</span>
+            </div>
+
+            <p class="subtexto-restriccion" id="texto-estado-desc">No pueden circular placas terminadas en:</p>
+
+            <!-- Cuadros grandes con los dígitos -->
+            <div class="digitos-hoy" id="contenedor-digitos-hoy">
+                <div class="digito-box" id="digito-1">-</div>
+                <div class="digito-box" id="digito-2">-</div>
+            </div>
+
+            <!-- Píldoras inferiores de horario y alcance -->
+            <div class="pills-info">
+                <span class="info-pill">Horario hoy: 7:30 AM - 7:00 PM</span>
+                <span class="info-pill">Aplica para particulares, taxis y motos</span>
+            </div>
+        </div>
+
+        <!-- Sección inferior: Grupos de placas -->
+        <div class="grupos-contenedor">
+            <span class="grupos-titulo">GRUPOS DE PLACAS</span>
+            <div class="grupos-grid" id="grid-grupos-placas">
+                <div class="grupo-item" data-grupo="0-1">
+                    <span class="barra-color color-0-1"></span>
+                    <span class="grupo-num">0-1</span>
+                </div>
+                <div class="grupo-item" data-grupo="2-3">
+                    <span class="barra-color color-2-3"></span>
+                    <span class="grupo-num">2-3</span>
+                </div>
+                <div class="grupo-item" data-grupo="4-5">
+                    <span class="barra-color color-4-5"></span>
+                    <span class="grupo-num">4-5</span>
+                </div>
+                <div class="grupo-item" data-grupo="6-7">
+                    <span class="barra-color color-6-7"></span>
+                    <span class="grupo-num">6-7</span>
+                </div>
+                <div class="grupo-item" data-grupo="8-9">
+                    <span class="barra-color color-8-9"></span>
+                    <span class="grupo-num">8-9</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tarjeta Principal: Consulta de Mis Placas -->
+    <div class="card">
+        <h1>Pico y Placa Pasto</h1>
+        <p class="subtitle" id="fecha-actual"></p>
+
+        <div class="input-group">
+            <label for="placa" style="font-size: 0.85rem; color: var(--text-muted);">Agrega placa de carro o moto (ej. ABC123 o LLI67A)</label>
+            <div class="input-row">
+                <input type="text" id="placa" maxlength="6" placeholder="PLACA">
+                <button type="button" class="btn-add" id="btn-agregar-placa">+ Agregar</button>
+            </div>
+            <div class="chips-container" id="lista-placas"></div>
+        </div>
+
+        <div id="estado-hoy" class="status-box status-neutral">
+            Agrega una placa para consultar
+        </div>
+        <div id="estado-manana" class="tomorrow-banner" style="display: none;"></div>
+    </div>
+
+    <!-- Tarjeta de Notificaciones -->
+    <div class="card">
+        <div class="notif-row">
+            <strong>&#128276; Aviso d&iacute;a anterior</strong>
+            <span id="notif-badge" style="font-size: 0.8rem; color: var(--text-muted);">Desactivado</span>
+        </div>
+        <p class="small-note">
+            Recibe una notificaci&oacute;n autom&aacute;tica a las 8:00 p.m. la noche anterior cuando cualquiera de tus placas tenga restricci&oacute;n al d&iacute;a siguiente (7:30 a.m. - 7:00 p.m.).
+        </p>
+
+        <div style="margin-top: 12px;">
+            <button class="btn" id="btn-activar-notif" onclick="registrarDispositivoFCM()">Activar Notificaciones</button>
+            <button class="btn btn-secondary" id="btn-probar-notif">Probar notificaci&oacute;n local</button>
+        </div>
+    </div>
+
+    <!-- Calendario Mensual -->
+    <div class="card">
+        <div class="cal-header">
+            <button id="prev-mes">&lt;</button>
+            <strong id="titulo-mes">Mes A&ntilde;o</strong>
+            <button id="next-mes">&gt;</button>
+        </div>
+
+        <div class="legend-bar">
+            <span class="legend-pill"><span class="dot dot-blanco"></span>Blanco: 2 y 3</span>
+            <span class="legend-pill"><span class="dot dot-rojo"></span>Rojo: 4 y 5</span>
+            <span class="legend-pill"><span class="dot dot-amarillo"></span>Amarillo: 6 y 7</span>
+            <span class="legend-pill"><span class="dot dot-azul"></span>Azul: 8 y 9</span>
+            <span class="legend-pill"><span class="dot dot-verde"></span>Verde: 0 y 1</span>
+        </div>
+
+        <div class="cal-grid" id="calendario"></div>
+        <p class="small-note">
+            * Los d&iacute;as en rojo indican restricci&oacute;n para alguna de tus placas (seg&uacute;n su &uacute;ltimo d&iacute;gito num&eacute;rico). El borde azul marca el d&iacute;a de hoy. S&aacute;bados, domingos y festivos nacionales no aplica la medida.
+        </p>
+    </div>
+</div>
+
+<!-- Lógica de Cálculo y Calendario -->
+<script>
+    const CICLOS = [
+        [0, 1], // 0 - Verde
+        [2, 3], // 1 - Blanco
+        [4, 5], // 2 - Rojo
+        [6, 7], // 3 - Amarillo
+        [8, 9]  // 4 - Azul
+    ];
+
+    const FECHA_SEMILLA = new Date(2026, 11, 15);
+    const INDICE_SEMILLA = 2;
+
+    const FESTIVOS = new Set([
+        "2026-01-01", "2026-01-12", "2026-03-23", "2026-04-02", "2026-04-03",
+        "2026-05-01", "2026-05-18", "2026-06-08", "2026-06-15", "2026-06-29",
+        "2026-07-20", "2026-08-07", "2026-08-17", "2026-10-12", "2026-11-02",
+        "2026-11-16", "2026-12-08", "2026-12-25",
+        "2027-01-01", "2027-01-11", "2027-03-22", "2027-03-25", "2027-03-26",
+        "2027-05-01", "2027-05-10", "2027-05-31", "2027-06-07", "2027-06-28",
+        "2027-07-05", "2027-07-20", "2027-08-07", "2027-08-16", "2027-10-18",
+        "2027-11-01", "2027-11-15", "2027-12-08", "2027-12-25"
+    ]);
+
+    // Íconos SVG minimalistas
+    const ICONO_CARRO = `<svg class="veh-icon" viewBox="0 0 24 24" aria-label="Carro"><path d="M5 11l1.5-4.5h11L19 11"/><path d="M3 11h18v5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/><circle cx="6.5" cy="13.5" r="1"/><circle cx="17.5" cy="13.5" r="1"/></svg>`;
+    const ICONO_MOTO = `<svg class="veh-icon" viewBox="0 0 24 24" aria-label="Moto"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5L9 11h4l3 5.5"/><path d="M13 11l2-4h3"/><path d="M8 11l-1-2"/></svg>`;
+
+    function formatearISO(fecha) {
+        const y = fecha.getFullYear();
+        const m = String(fecha.getMonth() + 1).padStart(2, '0');
+        const d = String(fecha.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function esDomingo(fecha) {
+        return fecha.getDay() === 0;
+    }
+
+    function esSabado(fecha) {
+        return fecha.getDay() === 6;
+    }
+
+    function esFestivo(fecha) {
+        return FESTIVOS.has(formatearISO(fecha));
+    }
+
+    function obtenerDigitosRestringidos(fechaObjetivo) {
+        const target = new Date(fechaObjetivo.getFullYear(), fechaObjetivo.getMonth(), fechaObjetivo.getDate());
+        const base = new Date(FECHA_SEMILLA.getFullYear(), FECHA_SEMILLA.getMonth(), FECHA_SEMILLA.getDate());
+
+        // No hay restricción sábados, domingos ni festivos
+        if (esDomingo(target) || esSabado(target) || esFestivo(target)) return null;
+
+        let diasRotacion = 0;
+        const paso = target >= base ? 1 : -1;
+        let cursor = new Date(base);
+
+        while (cursor.getTime() !== target.getTime()) {
+            cursor.setDate(cursor.getDate() + paso);
+            // La rotación avanza de lunes a sábado (solo salta domingos)
+            if (!esDomingo(cursor)) {
+                diasRotacion += paso;
+            }
+        }
+
+        const indiceCiclo = (((INDICE_SEMILLA + diasRotacion) % 5) + 5) % 5;
+        return CICLOS[indiceCiclo];
+    }
+
+    function obtenerClaseColor(pares) {
+        if (!pares) return 'color-libre';
+        const clave = pares.join('-');
+        const mapaColores = {
+            '2-3': 'color-blanco',
+            '4-5': 'color-rojo',
+            '6-7': 'color-amarillo',
+            '8-9': 'color-azul',
+            '0-1': 'color-verde'
+        };
+        return mapaColores[clave] || '';
+    }
+
+    function extraerUltimoNumero(placaTexto) {
+        const match = String(placaTexto).match(/\d(?=[^\d]*$)/);
+        return match ? parseInt(match[0], 10) : NaN;
+    }
+
+    // Detecta si es moto (termina en letra, ej. LLI67A) o carro (termina en número, ej. ABC123)
+    function esPlacaMoto(placaTexto) {
+        return /[A-Z]$/.test(String(placaTexto).trim().toUpperCase());
+    }
+
+    const inputPlaca = document.getElementById('placa');
+    const btnAgregar = document.getElementById('btn-agregar-placa');
+    const contenedorChips = document.getElementById('lista-placas');
+    const divHoy = document.getElementById('estado-hoy');
+    const divManana = document.getElementById('estado-manana');
+    const pFechaActual = document.getElementById('fecha-actual');
+    const badgeFechaHoy = document.getElementById('badge-fecha-hoy');
+
+    const hoy = new Date();
+    const manana = new Date(hoy);
+    manana.setDate(hoy.getDate() + 1);
+
+    const fechaTexto = hoy.toLocaleDateString('es-CO', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+    const fechaFormateada = fechaTexto.charAt(0).toUpperCase() + fechaTexto.slice(1);
+    pFechaActual.textContent = fechaFormateada;
+    badgeFechaHoy.textContent = hoy.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+
+    let mesVisualizado = hoy.getMonth();
+    let anioVisualizado = hoy.getFullYear();
+
+    let placasGuardadas = [];
+    try {
+        const raw = localStorage.getItem('pp_placas');
+        if (raw) {
+            placasGuardadas = JSON.parse(raw);
+        } else if (localStorage.getItem('pp_placa')) {
+            const vieja = localStorage.getItem('pp_placa').trim().toUpperCase();
+            if (vieja && !isNaN(extraerUltimoNumero(vieja))) {
+                placasGuardadas = [vieja];
+                localStorage.setItem('pp_placas', JSON.stringify(placasGuardadas));
+            }
+        }
+    } catch (e) {
+        placasGuardadas = [];
+    }
+
+    window.obtenerListaPlacas = function() {
+        return placasGuardadas.map(p => ({
+            placa: p,
+            digito: extraerUltimoNumero(p)
+        })).filter(item => !isNaN(item.digito));
+    };
+
+    function guardarPlacasYActualizar(sincronizarNube = true) {
+        localStorage.setItem('pp_placas', JSON.stringify(placasGuardadas));
+        renderizarChips();
+        actualizarVista();
+        if (sincronizarNube && window.sincronizarNubeSiActivo) {
+            window.sincronizarNubeSiActivo();
+        }
+    }
+
+    function agregarPlacaDesdeInput() {
+        const val = inputPlaca.value.trim().toUpperCase();
+        if (!val) return;
+        if (placasGuardadas.length >= 3) {
+            alert('Has alcanzado el l\u00EDmite m\u00E1ximo de 3 placas.');
+            return;
+        }
+        const digito = extraerUltimoNumero(val);
+        if (isNaN(digito)) {
+            alert('La placa debe contener al menos un n\u00FAmero (ej. ABC123, LLI67A o el d\u00EDgito 7).');
+            return;
+        }
+        if (!placasGuardadas.includes(val)) {
+            placasGuardadas.push(val);
+            inputPlaca.value = '';
+            guardarPlacasYActualizar(true);
+        } else {
+            inputPlaca.value = '';
+        }
+    }
+
+    window.eliminarPlaca = function(placaBorrar) {
+        placasGuardadas = placasGuardadas.filter(p => p !== placaBorrar);
+        guardarPlacasYActualizar(true);
+    };
+
+    function renderizarChips() {
+        contenedorChips.innerHTML = '';
+        placasGuardadas.forEach(p => {
+            const dig = extraerUltimoNumero(p);
+            const icono = esPlacaMoto(p) ? ICONO_MOTO : ICONO_CARRO;
+            const chip = document.createElement('span');
+            chip.className = 'plate-chip';
+            chip.innerHTML = `${icono}<span>${p}</span><small>(${dig})</small><button type="button" title="Quitar" onclick="eliminarPlaca('${p}')">&times;</button>`;
+            contenedorChips.appendChild(chip);
+        });
+    }
+
+    btnAgregar.addEventListener('click', agregarPlacaDesdeInput);
+    inputPlaca.addEventListener('input', (e) => {
+        e.target.value = e.target.value.toUpperCase();
+    });
+    inputPlaca.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            agregarPlacaDesdeInput();
+        }
+    });
+
+    function actualizarVistaEstadoHoy(restriccionHoy, motivoSinRestriccion = "") {
+        const tarjeta = document.getElementById("tarjeta-hoy");
+        const titulo = document.getElementById("texto-estado-titulo");
+        const desc = document.getElementById("texto-estado-desc");
+        const contDigitos = document.getElementById("contenedor-digitos-hoy");
+
+        document.querySelectorAll(".grupo-item").forEach(el => el.classList.remove("activo-hoy"));
+
+        if (!restriccionHoy) {
+            tarjeta.classList.add("libre");
+            titulo.textContent = "HOY NO HAY RESTRICCI\u00D3N";
+            desc.textContent = motivoSinRestriccion || "Libre circulaci\u00F3n para todos los veh\u00EDculos en Pasto.";
+            contDigitos.style.display = "none";
+        } else {
+            tarjeta.classList.remove("libre");
+            titulo.textContent = "HOY HAY RESTRICCI\u00D3N";
+            desc.textContent = "No pueden circular placas terminadas en:";
+            contDigitos.style.display = "flex";
+            document.getElementById("digito-1").textContent = restriccionHoy[0];
+            document.getElementById("digito-2").textContent = restriccionHoy[1];
+
+            const claveGrupo = `${restriccionHoy[0]}-${restriccionHoy[1]}`;
+            const cardGrupo = document.querySelector(`.grupo-item[data-grupo="${claveGrupo}"]`);
+            if (cardGrupo) cardGrupo.classList.add("activo-hoy");
+        }
+    }
+
+    function actualizarVista() {
+        const lista = window.obtenerListaPlacas();
+        const restriccionHoy = obtenerDigitosRestringidos(hoy);
+        const restriccionManana = obtenerDigitosRestringidos(manana);
+
+        actualizarVistaEstadoHoy(
+            restriccionHoy,
+            esFestivo(hoy) ? "Hoy es festivo nacional: libre circulaci\u00F3n." : "Fin de semana: libre circulaci\u00F3n."
+        );
+
+        if (lista.length === 0) {
+            divHoy.className = 'status-box status-neutral';
+            divHoy.textContent = 'Agrega tus placas arriba para verificar si tienen restricci\u00F3n hoy';
+            divManana.style.display = 'none';
+        } else {
+            if (!restriccionHoy) {
+                divHoy.className = 'status-box status-ok';
+                divHoy.textContent = '\u2705 HOY PUEDES CIRCULAR CON TODOS TUS VEH\u00CDCULOS (D\u00EDa libre)';
+            } else {
+                const restringidasHoy = lista.filter(item => restriccionHoy.includes(item.digito)).map(i => i.placa);
+                if (restringidasHoy.length > 0) {
+                    divHoy.className = 'status-box status-danger';
+                    divHoy.textContent = `\u{1F6AB} TIENES PICO Y PLACA HOY: ${restringidasHoy.join(', ')}`;
+                } else {
+                    divHoy.className = 'status-box status-ok';
+                    divHoy.textContent = `\u2705 PUEDES CIRCULAR HOY CON TUS VEH\u00CDCULOS`;
+                }
+            }
+
+            divManana.style.display = 'block';
+            if (!restriccionManana) {
+                divManana.style.background = 'rgba(255, 255, 255, 0.04)';
+                divManana.style.color = '#94a3b8';
+                divManana.textContent = 'Ma\u00F1ana: Libre circulaci\u00F3n';
+            } else {
+                const restringidasManana = lista.filter(item => restriccionManana.includes(item.digito)).map(i => i.placa);
+                if (restringidasManana.length > 0) {
+                    divManana.style.background = 'var(--warn-bg)';
+                    divManana.style.color = 'var(--warn-text)';
+                    divManana.textContent = `\u26A0\uFE0F \u00A1Atenci\u00F3n! Ma\u00F1ana tiene restricci\u00F3n: ${restringidasManana.join(', ')}`;
+                } else {
+                    divManana.style.background = 'rgba(255, 255, 255, 0.04)';
+                    divManana.style.color = '#cbd5e1';
+                    divManana.textContent = `Ma\u00F1ana: Puedes circular (Aplica ${restriccionManana.join(' y ')})`;
+                }
+            }
+        }
+        renderizarCalendario();
+    }
+
+    const gridCal = document.getElementById('calendario');
+    const tituloMes = document.getElementById('titulo-mes');
+
+    function renderizarCalendario() {
+        gridCal.innerHTML = '';
+        const nombresDias = ['Dom', 'Lun', 'Mar', 'Mi\u00E9', 'Jue', 'Vie', 'S\u00E1b'];
+        nombresDias.forEach(d => {
+            const el = document.createElement('div');
+            el.className = 'cal-day-name';
+            el.textContent = d;
+            gridCal.appendChild(el);
+        });
+
+        const primerDia = new Date(anioVisualizado, mesVisualizado, 1);
+        const ultimoDia = new Date(anioVisualizado, mesVisualizado + 1, 0);
+        const digitosUsuario = window.obtenerListaPlacas().map(i => i.digito);
+
+        tituloMes.textContent = primerDia.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }).toUpperCase();
+
+        for (let i = 0; i < primerDia.getDay(); i++) {
+            const empty = document.createElement('div');
+            empty.className = 'cal-cell empty';
+            gridCal.appendChild(empty);
+        }
+
+        for (let d = 1; d <= ultimoDia.getDate(); d++) {
+            const fechaCelda = new Date(anioVisualizado, mesVisualizado, d);
+            const pares = obtenerDigitosRestringidos(fechaCelda);
+            const claseColor = obtenerClaseColor(pares);
+
+            const cell = document.createElement('div');
+            cell.className = 'cal-cell';
+
+            if (fechaCelda.toDateString() === hoy.toDateString()) {
+                cell.classList.add('today');
+            }
+
+            if (pares && digitosUsuario.some(dig => pares.includes(dig))) {
+                cell.classList.add('restricted');
+            }
+
+            cell.innerHTML = `<span>${d}</span><span class="digits ${claseColor}">${pares ? pares.join('-') : (esFestivo(fechaCelda) ? 'Festivo' : 'Libre')}</span>`;
+            gridCal.appendChild(cell);
+        }
+    }
+
+    document.getElementById('prev-mes').addEventListener('click', () => {
+        mesVisualizado--;
+        if (mesVisualizado < 0) { mesVisualizado = 11; anioVisualizado--; }
+        renderizarCalendario();
+    });
+
+    document.getElementById('next-mes').addEventListener('click', () => {
+        mesVisualizado++;
+        if (mesVisualizado > 11) { mesVisualizado = 0; anioVisualizado++; }
+        renderizarCalendario();
+    });
+
+    document.getElementById('btn-probar-notif').addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+            alert('Este navegador no soporta notificaciones.');
+            return;
+        }
+        const permiso = await Notification.requestPermission();
+        if (permiso === 'granted') {
+            const lista = window.obtenerListaPlacas();
+            const paresManana = obtenerDigitosRestringidos(manana);
+            const afectadas = paresManana
+                ? lista.filter(i => paresManana.includes(i.digito)).map(i => i.placa)
+                : [];
+
+            let cuerpo = 'Prueba exitosa: Ma\u00F1ana tus veh\u00EDculos pueden circular libremente.';
+            if (afectadas.length > 0) {
+                cuerpo = `\u{1F6AB} Restricci\u00F3n ma\u00F1ana (7:30 a.m. - 7:00 p.m.) para: ${afectadas.join(', ')}.`;
+            }
+
+            const registroSW = await navigator.serviceWorker.ready;
+            await registroSW.showNotification('Pico y Placa Pasto', {
+                body: cuerpo,
+                icon: './icono.png'
+            });
+        } else {
+            alert('Debes permitir las notificaciones en tu navegador.');
+        }
+    });
+    renderizarChips();
+    actualizarVista();
+</script>
+
+<!-- Módulo Firebase (FCM + Firestore) -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCoWMsQsRPj9ZGy7qMHJHR9AFS0YawIg9M",
+        authDomain: "pico-y-placa-pasto-15969.firebaseapp.com",
+        projectId: "pico-y-placa-pasto-15969",
+        storageBucket: "pico-y-placa-pasto-15969.firebasestorage.app",
+        messagingSenderId: "185855963165",
+        appId: "1:185855963165:web:6568b581d1027510eb96f4"
+    };
+
+    const VAPID_KEY = "BGAl39iLLFB6PsiPJEj7du0B-_QYcAssfMl3duo_B3ZkDrWybtzm0y3qBMEaRRT3yTd7M4DTwP3r3fViRIJp978";
+
+    const app = initializeApp(firebaseConfig);
+    const messaging = getMessaging(app);
+    const db = getFirestore(app);
+    const badgeNotif = document.getElementById('notif-badge');
+
+    if (localStorage.getItem('fcm_token') && Notification.permission === 'granted') {
+        badgeNotif.textContent = '\u2705 Vinculado en la nube';
+        badgeNotif.style.color = '#6ee7b7';
+    }
+
+    window.registrarDispositivoFCM = async function(silencioso = false) {
+        const pendiente = document.getElementById('placa').value.trim();
+        if (pendiente) {
+            document.getElementById('btn-agregar-placa').click();
+        }
+
+        const lista = window.obtenerListaPlacas();
+        if (lista.length === 0) {
+            if (!silencioso) alert('Primero agrega al menos una placa (ej. ABC123 o LLI67A) antes de activar.');
+            return;
+        }
+
+        try {
+            const permiso = await Notification.requestPermission();
+            if (permiso !== 'granted') {
+                badgeNotif.textContent = '\u{1F6AB} Permiso denegado';
+                badgeNotif.style.color = '#fca5a5';
+                return;
+            }
+
+            const registroSW = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+            const token = await getToken(messaging, {
+                vapidKey: VAPID_KEY,
+                serviceWorkerRegistration: registroSW
+            });
+
+            if (token) {
+                const digitosUnicos = [...new Set(lista.map(i => i.digito))];
+                await setDoc(doc(db, "suscripciones", token), {
+                    token: token,
+                    placas: lista.map(i => i.placa),
+                    digitos: digitosUnicos,
+                    digito: digitosUnicos[0],
+                    actualizado: new Date().toISOString()
+                });
+
+                localStorage.setItem('fcm_token', token);
+                badgeNotif.textContent = '\u2705 Vinculado en la nube';
+                badgeNotif.style.color = '#6ee7b7';
+                if (!silencioso) {
+                    alert(`\u00A1Listo! Te avisaremos la noche anterior cuando cualquiera de tus placas (${lista.map(i => i.placa).join(', ')}) tenga Pico y Placa.`);
+                }
+            }
+        } catch (error) {
+            console.error('Error al vincular FCM:', error);
+            if (!silencioso) {
+                alert('Error al conectar con Firebase. Verifica tus credenciales o abre la web mediante HTTPS.');
+            }
+        }
+    };
+
+    window.sincronizarNubeSiActivo = async function() {
+        if (Notification.permission === 'granted' && localStorage.getItem('fcm_token')) {
+            await window.registrarDispositivoFCM(true);
+        }
+    };
+</script>
+
+</body>
+</html>
