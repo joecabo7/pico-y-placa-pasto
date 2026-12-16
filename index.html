@@ -332,11 +332,254 @@
             margin-top: 10px;
             line-height: 1.4;
         }
+		/* Fondo general oscuro azulado */
+body {
+  background: radial-gradient(circle at top right, #0d324d 0%, #091522 55%, #060d15 100%);
+  color: #e2e8f0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  padding: 16px;
+}
+
+/* Contenedor exterior con borde sutil */
+.estado-wrapper {
+  max-width: 720px;
+  margin: 0 auto 20px auto;
+  background: rgba(15, 31, 46, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.estado-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.estado-titulo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #94a3b8;
+}
+
+.badge-actualizado {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+/* Tarjeta principal color crema/marfil */
+.tarjeta-restriccion {
+  background: #fbf6ec;
+  border-radius: 18px;
+  padding: 22px 24px;
+  color: #1e293b;
+  margin-bottom: 16px;
+  transition: all 0.25s ease;
+}
+
+/* Variante cuando NO hay restricción (domingos/festivos) */
+.tarjeta-restriccion.libre {
+  background: #ecfdf5;
+}
+
+.alerta-linea {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9a6700;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.tarjeta-restriccion.libre .alerta-linea {
+  color: #047857;
+}
+
+.subtexto-restriccion {
+  margin: 0 0 16px 0;
+  font-size: 0.98rem;
+  color: #334155;
+  font-weight: 500;
+}
+
+/* Cajas naranjas de los dígitos */
+.digitos-hoy {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.digito-box {
+  width: 60px;
+  height: 64px;
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 1.85rem;
+  font-weight: 800;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.28);
+}
+
+/* Píldoras inferiores */
+.pills-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.info-pill {
+  background: #f1e8d7;
+  color: #645844;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* Sección Grupos de Placas */
+.grupos-contenedor {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.grupos-titulo {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #94a3b8;
+  margin-bottom: 10px;
+}
+
+.grupos-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.grupo-item {
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.2s, border-color 0.2s, background 0.2s;
+}
+
+/* Resaltar el grupo que tiene restricción hoy */
+.grupo-item.activo-hoy {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+  transform: translateY(-2px);
+}
+
+.barra-color {
+  width: 24px;
+  height: 5px;
+  border-radius: 999px;
+}
+
+.color-0-1 { background: #10b981; }
+.color-2-3 { background: #94a3b8; }
+.color-4-5 { background: #ef4444; }
+.color-6-7 { background: #f59e0b; }
+.color-8-9 { background: #0ea5e9; }
+
+.grupo-num {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+/* Ajuste para pantallas pequeñas (celulares) */
+@media (max-width: 480px) {
+  .estado-wrapper { padding: 14px; }
+  .tarjeta-restriccion { padding: 18px; }
+  .grupos-grid { gap: 6px; }
+  .grupo-num { font-size: 0.78rem; }
+}
     </style>
 </head>
 <body>
 
 <div class="container">
+	<section class="estado-wrapper">
+  <div class="estado-header">
+    <span class="estado-titulo">ESTADO DE HOY</span>
+    <span class="badge-actualizado" id="badge-fecha-hoy">Actualizado</span>
+  </div>
+
+  <!-- Tarjeta principal clara -->
+  <div class="tarjeta-restriccion" id="tarjeta-hoy">
+    <div class="alerta-linea" id="estado-alerta">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span id="texto-estado-titulo">HOY HAY RESTRICCIÓN</span>
+    </div>
+
+    <p class="subtexto-restriccion" id="texto-estado-desc">No pueden circular placas terminadas en:</p>
+
+    <!-- Cuadros grandes con los dígitos -->
+    <div class="digitos-hoy" id="contenedor-digitos-hoy">
+      <div class="digito-box" id="digito-1">-</div>
+      <div class="digito-box" id="digito-2">-</div>
+    </div>
+
+    <!-- Píldoras inferiores de horario y alcance -->
+    <div class="pills-info">
+      <span class="info-pill">Horario hoy: 7:30 AM - 7:00 PM</span>
+      <span class="info-pill">Aplica para particulares, taxis y motos</span>
+    </div>
+  </div>
+
+  <!-- Sección inferior: Grupos de placas -->
+  <div class="grupos-contenedor">
+    <span class="grupos-titulo">GRUPOS DE PLACAS</span>
+    <div class="grupos-grid" id="grid-grupos-placas">
+      <div class="grupo-item" data-grupo="0-1">
+        <span class="barra-color color-0-1"></span>
+        <span class="grupo-num">0-1</span>
+      </div>
+      <div class="grupo-item" data-grupo="2-3">
+        <span class="barra-color color-2-3"></span>
+        <span class="grupo-num">2-3</span>
+      </div>
+      <div class="grupo-item" data-grupo="4-5">
+        <span class="barra-color color-4-5"></span>
+        <span class="grupo-num">4-5</span>
+      </div>
+      <div class="grupo-item" data-grupo="6-7">
+        <span class="barra-color color-6-7"></span>
+        <span class="grupo-num">6-7</span>
+      </div>
+      <div class="grupo-item" data-grupo="8-9">
+        <span class="barra-color color-8-9"></span>
+        <span class="grupo-num">8-9</span>
+      </div>
+    </div>
+  </div>
+</section>
     <!-- Tarjeta Principal -->
     <div class="card">
         <h1>Pico y Placa Pasto</h1>
@@ -588,7 +831,36 @@
             agregarPlacaDesdeInput();
         }
     });
+	function actualizarVistaEstadoHoy(restriccionHoy, motivoSinRestriccion = "") {
+  const tarjeta = document.getElementById("tarjeta-hoy");
+  const titulo = document.getElementById("texto-estado-titulo");
+  const desc = document.getElementById("texto-estado-desc");
+  const contDigitos = document.getElementById("contenedor-digitos-hoy");
 
+  // Limpiar resaltado previo en grupos
+  document.querySelectorAll(".grupo-item").forEach(el => el.classList.remove("activo-hoy"));
+
+  if (!restriccionHoy) {
+    // Domingos o festivos en Colombia
+    tarjeta.classList.add("libre");
+    titulo.textContent = "HOY NO HAY RESTRICCIÓN";
+    desc.textContent = motivoSinRestriccion || "Libre circulación para todos los vehículos en Pasto.";
+    contDigitos.style.display = "none";
+  } else {
+    // Día con restricción (ej. restriccionHoy = ["6", "7"])
+    tarjeta.classList.remove("libre");
+    titulo.textContent = "HOY HAY RESTRICCIÓN";
+    desc.textContent = "No pueden circular placas terminadas en:";
+    contDigitos.style.display = "flex";
+    document.getElementById("digito-1").textContent = restriccionHoy[0];
+    document.getElementById("digito-2").textContent = restriccionHoy[1];
+
+    // Resaltar la tarjeta del grupo activo abajo
+    const claveGrupo = `${restriccionHoy[0]}-${restriccionHoy[1]}`;
+    const cardGrupo = document.querySelector(`.grupo-item[data-grupo="${claveGrupo}"]`);
+    if (cardGrupo) cardGrupo.classList.add("activo-hoy");
+  }
+}
     function actualizarVista() {
         const lista = window.obtenerListaPlacas();
         const restriccionHoy = obtenerDigitosRestringidos(hoy);
