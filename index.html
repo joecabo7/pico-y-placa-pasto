@@ -1049,6 +1049,23 @@
             return;
         }
 
+        // Detectar iOS abierto en pestaña normal (no instalado en pantalla de inicio)
+        const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const esInstalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        if (esIOS && !esInstalada) {
+            if (!silencioso) {
+                alert('En iPhone/iPad debes instalar la app primero:\n\n1. Toca el botón Compartir (cuadro con flecha arriba).\n2. Elige "Agregar a inicio".\n3. Abre la app desde tu pantalla de inicio y activa las notificaciones.');
+            }
+            return;
+        }
+
+        if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+            if (!silencioso) alert('Este navegador no soporta notificaciones push.');
+            return;
+        }
+
         try {
             const permiso = await Notification.requestPermission();
             if (permiso !== 'granted') {
