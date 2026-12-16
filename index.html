@@ -711,12 +711,16 @@
             if (afectadas.length > 0) {
                 cuerpo = `\u{1F6AB} Restricci\u00F3n ma\u00F1ana (7:30 a.m. - 7:00 p.m.) para: ${afectadas.join(', ')}.`;
             }
-            new Notification('Pico y Placa Pasto', { body: cuerpo });
+
+            const registroSW = await navigator.serviceWorker.ready;
+            await registroSW.showNotification('Pico y Placa Pasto', {
+                body: cuerpo,
+                icon: './icono.png'
+            });
         } else {
             alert('Debes permitir las notificaciones en tu navegador.');
         }
     });
-
     renderizarChips();
     actualizarVista();
 </script>
