@@ -1,0 +1,9 @@
+{
+  "name": "Pico y Placa Pasto",
+  "short_name": "Pico y Placa",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "description": "Consulta diaria y alertas de Pico y Placa en Pasto"
+}
