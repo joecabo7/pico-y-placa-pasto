@@ -60,28 +60,92 @@
             text-transform: capitalize;
         }
 
-        /* Entrada de placa */
+        /* Entrada múltiple de placas */
         .input-group {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 8px;
         }
+        .input-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            width: 100%;
+        }
         input[type="text"] {
-            width: 185px;
+            width: 165px;
             padding: 10px;
-            font-size: 1.6rem;
+            font-size: 1.4rem;
             font-weight: 800;
             text-align: center;
             text-transform: uppercase;
             border: 2px solid #cbd5e1;
             border-radius: 12px;
-            letter-spacing: 3px;
+            letter-spacing: 2px;
             outline: none;
             transition: border-color 0.2s;
         }
         input[type="text"]:focus {
             border-color: var(--primary);
+        }
+        .btn-add {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 0 16px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .plate-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 6px 10px 6px 12px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        .veh-icon {
+            width: 17px;
+            height: 17px;
+            stroke: #334155;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .plate-chip button {
+            background: #94a3b8;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            margin-left: 2px;
+        }
+        .plate-chip button:hover {
+            background: #ef4444;
         }
 
         /* Cajas de estado Hoy / Mañana */
@@ -93,6 +157,7 @@
             font-weight: 700;
             font-size: 0.95rem;
             border: 1px solid transparent;
+            line-height: 1.4;
         }
         .status-danger {
             background: var(--danger-bg);
@@ -116,6 +181,7 @@
             font-size: 0.88rem;
             text-align: center;
             font-weight: 600;
+            line-height: 1.4;
         }
 
         /* Sección Notificaciones */
@@ -223,7 +289,6 @@
             background: transparent;
         }
 
-        /* Píldoras de dígitos con fondo sólido */
         .cal-cell span.digits {
             font-size: 0.72rem;
             font-weight: 800;
@@ -250,7 +315,6 @@
             font-weight: 500 !important;
         }
 
-        /* Resaltado de celda del usuario y día actual */
         .cal-cell.restricted {
             background: #fee2e2;
             outline: 2px solid #ef4444;
@@ -276,12 +340,16 @@
         <p class="subtitle" id="fecha-actual"></p>
 
         <div class="input-group">
-            <label for="placa" style="font-size: 0.85rem; color: var(--muted);">Ingresa tu placa</label>
-            <input type="text" id="placa" maxlength="6" placeholder="ABC123">
+            <label for="placa" style="font-size: 0.85rem; color: var(--muted);">Agrega placa de carro o moto (ej. ABC123 o LLI67A)</label>
+            <div class="input-row">
+                <input type="text" id="placa" maxlength="6" placeholder="LLI67A">
+                <button type="button" class="btn-add" id="btn-agregar-placa">+ Agregar</button>
+            </div>
+            <div class="chips-container" id="lista-placas"></div>
         </div>
 
         <div id="estado-hoy" class="status-box status-neutral">
-            Ingresa una placa para consultar
+            Agrega una placa para consultar
         </div>
         <div id="estado-manana" class="tomorrow-banner" style="display: none;"></div>
     </div>
@@ -293,7 +361,7 @@
             <span id="notif-badge" style="font-size: 0.8rem; color: var(--muted);">Desactivado</span>
         </div>
         <p class="small-note">
-            Recibe una notificaci&oacute;n autom&aacute;tica a las 7:30 p.m. la noche anterior cuando tu placa tenga restricci&oacute;n al d&iacute;a siguiente (7:30 a.m. - 7:00 p.m.).
+            Recibe una notificaci&oacute;n autom&aacute;tica a las 8:00 p.m. la noche anterior cuando cualquiera de tus placas tenga restricci&oacute;n al d&iacute;a siguiente (7:30 a.m. - 7:00 p.m.).
         </p>
 
         <div style="margin-top: 12px;">
@@ -310,7 +378,6 @@
             <button id="next-mes">&gt;</button>
         </div>
 
-        <!-- Barra de Convenciones por Color -->
         <div class="legend-bar">
             <span class="legend-pill"><span class="dot dot-blanco"></span>Blanco: 2 y 3</span>
             <span class="legend-pill"><span class="dot dot-rojo"></span>Rojo: 4 y 5</span>
@@ -321,7 +388,7 @@
 
         <div class="cal-grid" id="calendario"></div>
         <p class="small-note">
-            * Los d&iacute;as con recuadro rojo indican restricci&oacute;n para tu &uacute;ltimo d&iacute;gito. S&aacute;bados, domingos y festivos nacionales no aplica la medida.
+            * Los d&iacute;as en rojo indican restricci&oacute;n para alguna de tus placas (seg&uacute;n su &uacute;ltimo d&iacute;gito num&eacute;rico). El borde azul marca el d&iacute;a de hoy. S&aacute;bados, domingos y festivos nacionales no aplica la medida.
         </p>
     </div>
 </div>
@@ -336,11 +403,9 @@
         [8, 9]  // 4 - Azul
     ];
 
-    // Fecha base de referencia (Martes 15 de diciembre de 2026)
     const FECHA_SEMILLA = new Date(2026, 11, 15);
     const INDICE_SEMILLA = 2;
 
-    // Festivos oficiales en Colombia 2026 - 2027
     const FESTIVOS = new Set([
         "2026-01-01", "2026-01-12", "2026-03-23", "2026-04-02", "2026-04-03",
         "2026-05-01", "2026-05-18", "2026-06-08", "2026-06-15", "2026-06-29",
@@ -351,6 +416,10 @@
         "2027-07-05", "2027-07-20", "2027-08-07", "2027-08-16", "2027-10-18",
         "2027-11-01", "2027-11-15", "2027-12-08", "2027-12-25"
     ]);
+
+    // Íconos SVG minimalistas
+    const ICONO_CARRO = `<svg class="veh-icon" viewBox="0 0 24 24" aria-label="Carro"><path d="M5 11l1.5-4.5h11L19 11"/><path d="M3 11h18v5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/><circle cx="6.5" cy="13.5" r="1"/><circle cx="17.5" cy="13.5" r="1"/></svg>`;
+    const ICONO_MOTO = `<svg class="veh-icon" viewBox="0 0 24 24" aria-label="Moto"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5L9 11h4l3 5.5"/><path d="M13 11l2-4h3"/><path d="M8 11l-1-2"/></svg>`;
 
     function formatearISO(fecha) {
         const y = fecha.getFullYear();
@@ -400,7 +469,19 @@
         return mapaColores[clave] || '';
     }
 
+    function extraerUltimoNumero(placaTexto) {
+        const match = String(placaTexto).match(/\d(?=[^\d]*$)/);
+        return match ? parseInt(match[0], 10) : NaN;
+    }
+
+    // Detecta si es moto (termina en letra, ej. LLI67A) o carro (termina en número, ej. ABC123)
+    function esPlacaMoto(placaTexto) {
+        return /[A-Z]$/.test(String(placaTexto).trim().toUpperCase());
+    }
+
     const inputPlaca = document.getElementById('placa');
+    const btnAgregar = document.getElementById('btn-agregar-placa');
+    const contenedorChips = document.getElementById('lista-placas');
     const divHoy = document.getElementById('estado-hoy');
     const divManana = document.getElementById('estado-manana');
     const pFechaActual = document.getElementById('fecha-actual');
@@ -416,20 +497,93 @@
     let mesVisualizado = hoy.getMonth();
     let anioVisualizado = hoy.getFullYear();
 
-    function obtenerDigitoPlaca() {
-        const val = inputPlaca.value.trim();
-        if (!val) return null;
-        const ultimo = val.slice(-1);
-        const num = parseInt(ultimo, 10);
-        return isNaN(num) ? null : num;
+    let placasGuardadas = [];
+    try {
+        const raw = localStorage.getItem('pp_placas');
+        if (raw) {
+            placasGuardadas = JSON.parse(raw);
+        } else if (localStorage.getItem('pp_placa')) {
+            const vieja = localStorage.getItem('pp_placa').trim().toUpperCase();
+            if (vieja && !isNaN(extraerUltimoNumero(vieja))) {
+                placasGuardadas = [vieja];
+                localStorage.setItem('pp_placas', JSON.stringify(placasGuardadas));
+            }
+        }
+    } catch (e) {
+        placasGuardadas = [];
     }
 
+    window.obtenerListaPlacas = function() {
+        return placasGuardadas.map(p => ({
+            placa: p,
+            digito: extraerUltimoNumero(p)
+        })).filter(item => !isNaN(item.digito));
+    };
+
+    function guardarPlacasYActualizar(sincronizarNube = true) {
+        localStorage.setItem('pp_placas', JSON.stringify(placasGuardadas));
+        renderizarChips();
+        actualizarVista();
+        if (sincronizarNube && window.sincronizarNubeSiActivo) {
+            window.sincronizarNubeSiActivo();
+        }
+    }
+
+    function agregarPlacaDesdeInput() {
+        const val = inputPlaca.value.trim().toUpperCase();
+        if (!val) return;
+		if (placasGuardadas.length >= 3) {
+    alert('Has alcanzado el l\u00EDmite m\u00E1ximo de 3 placas.');
+    return;
+}
+        const digito = extraerUltimoNumero(val);
+        if (isNaN(digito)) {
+            alert('La placa debe contener al menos un n\u00FAmero (ej. ABC123, LLI67A o el d\u00EDgito 7).');
+            return;
+        }
+        if (!placasGuardadas.includes(val)) {
+            placasGuardadas.push(val);
+            inputPlaca.value = '';
+            guardarPlacasYActualizar(true);
+        } else {
+            inputPlaca.value = '';
+        }
+    }
+
+    window.eliminarPlaca = function(placaBorrar) {
+        placasGuardadas = placasGuardadas.filter(p => p !== placaBorrar);
+        guardarPlacasYActualizar(true);
+    };
+
+    function renderizarChips() {
+        contenedorChips.innerHTML = '';
+        placasGuardadas.forEach(p => {
+            const dig = extraerUltimoNumero(p);
+            const icono = esPlacaMoto(p) ? ICONO_MOTO : ICONO_CARRO;
+            const chip = document.createElement('span');
+            chip.className = 'plate-chip';
+            chip.innerHTML = `${icono}<span>${p}</span><small style="font-weight:600; color:#475569;">(${dig})</small><button type="button" title="Quitar" onclick="eliminarPlaca('${p}')">&times;</button>`;
+            contenedorChips.appendChild(chip);
+        });
+    }
+
+    btnAgregar.addEventListener('click', agregarPlacaDesdeInput);
+    inputPlaca.addEventListener('input', (e) => {
+        e.target.value = e.target.value.toUpperCase();
+    });
+    inputPlaca.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            agregarPlacaDesdeInput();
+        }
+    });
+
     function actualizarVista() {
-        const digito = obtenerDigitoPlaca();
+        const lista = window.obtenerListaPlacas();
         const restriccionHoy = obtenerDigitosRestringidos(hoy);
         const restriccionManana = obtenerDigitosRestringidos(manana);
 
-        if (digito === null) {
+        if (lista.length === 0) {
             divHoy.className = 'status-box status-neutral';
             divHoy.textContent = restriccionHoy
                 ? `Hoy tienen restricci\u00F3n placas: ${restriccionHoy.join(' y ')}`
@@ -438,13 +592,16 @@
         } else {
             if (!restriccionHoy) {
                 divHoy.className = 'status-box status-ok';
-                divHoy.textContent = '\u2705 HOY PUEDES CIRCULAR (D\u00EDa libre)';
-            } else if (restriccionHoy.includes(digito)) {
-                divHoy.className = 'status-box status-danger';
-                divHoy.textContent = `\u{1F6AB} TIENES PICO Y PLACA HOY (D\u00EDgito ${digito})`;
+                divHoy.textContent = '\u2705 HOY PUEDES CIRCULAR CON TODOS TUS VEH\u00CDCULOS (D\u00EDa libre)';
             } else {
-                divHoy.className = 'status-box status-ok';
-                divHoy.textContent = `\u2705 PUEDES CIRCULAR HOY (Aplica ${restriccionHoy.join(' y ')})`;
+                const restringidasHoy = lista.filter(item => restriccionHoy.includes(item.digito)).map(i => i.placa);
+                if (restringidasHoy.length > 0) {
+                    divHoy.className = 'status-box status-danger';
+                    divHoy.textContent = `\u{1F6AB} TIENES PICO Y PLACA HOY: ${restringidasHoy.join(', ')}`;
+                } else {
+                    divHoy.className = 'status-box status-ok';
+                    divHoy.textContent = `\u2705 PUEDES CIRCULAR HOY (Aplica ${restriccionHoy.join(' y ')})`;
+                }
             }
 
             divManana.style.display = 'block';
@@ -452,27 +609,21 @@
                 divManana.style.background = '#f1f5f9';
                 divManana.style.color = '#475569';
                 divManana.textContent = 'Ma\u00F1ana: Libre circulaci\u00F3n';
-            } else if (restriccionManana.includes(digito)) {
-                divManana.style.background = 'var(--warn-bg)';
-                divManana.style.color = 'var(--warn-text)';
-                divManana.textContent = '\u26A0\uFE0F \u00A1Atenci\u00F3n! Ma\u00F1ana tienes Pico y Placa';
             } else {
-                divManana.style.background = '#f1f5f9';
-                divManana.style.color = '#475569';
-                divManana.textContent = `Ma\u00F1ana: Puedes circular (Aplica ${restriccionManana.join(' y ')})`;
+                const restringidasManana = lista.filter(item => restriccionManana.includes(item.digito)).map(i => i.placa);
+                if (restringidasManana.length > 0) {
+                    divManana.style.background = 'var(--warn-bg)';
+                    divManana.style.color = 'var(--warn-text)';
+                    divManana.textContent = `\u26A0\uFE0F \u00A1Atenci\u00F3n! Ma\u00F1ana tiene restricci\u00F3n: ${restringidasManana.join(', ')}`;
+                } else {
+                    divManana.style.background = '#f1f5f9';
+                    divManana.style.color = '#475569';
+                    divManana.textContent = `Ma\u00F1ana: Puedes circular (Aplica ${restriccionManana.join(' y ')})`;
+                }
             }
         }
         renderizarCalendario();
     }
-
-    const placaGuardada = localStorage.getItem('pp_placa');
-    if (placaGuardada) inputPlaca.value = placaGuardada;
-
-    inputPlaca.addEventListener('input', (e) => {
-        e.target.value = e.target.value.toUpperCase();
-        localStorage.setItem('pp_placa', e.target.value);
-        actualizarVista();
-    });
 
     const gridCal = document.getElementById('calendario');
     const tituloMes = document.getElementById('titulo-mes');
@@ -489,7 +640,7 @@
 
         const primerDia = new Date(anioVisualizado, mesVisualizado, 1);
         const ultimoDia = new Date(anioVisualizado, mesVisualizado + 1, 0);
-        const digitoUsuario = obtenerDigitoPlaca();
+        const digitosUsuario = window.obtenerListaPlacas().map(i => i.digito);
 
         tituloMes.textContent = primerDia.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }).toUpperCase();
 
@@ -511,7 +662,7 @@
                 cell.classList.add('today');
             }
 
-            if (pares && digitoUsuario !== null && pares.includes(digitoUsuario)) {
+            if (pares && digitosUsuario.some(dig => pares.includes(dig))) {
                 cell.classList.add('restricted');
             }
 
@@ -532,7 +683,6 @@
         renderizarCalendario();
     });
 
-    // Prueba local rápida de notificación
     document.getElementById('btn-probar-notif').addEventListener('click', async () => {
         if (!('Notification' in window)) {
             alert('Este navegador no soporta notificaciones.');
@@ -540,20 +690,23 @@
         }
         const permiso = await Notification.requestPermission();
         if (permiso === 'granted') {
-            const digito = obtenerDigitoPlaca();
+            const lista = window.obtenerListaPlacas();
             const paresManana = obtenerDigitosRestringidos(manana);
-            const placaTexto = inputPlaca.value || 'tu veh\u00EDculo';
+            const afectadas = paresManana
+                ? lista.filter(i => paresManana.includes(i.digito)).map(i => i.placa)
+                : [];
 
-            let cuerpo = `Prueba exitosa: Ma\u00F1ana tu placa ${placaTexto} puede circular libremente.`;
-            if (digito !== null && paresManana && paresManana.includes(digito)) {
-                cuerpo = `\u{1F6AB} Tu placa ${placaTexto} tiene restricci\u00F3n ma\u00F1ana de 7:30 a.m. a 7:00 p.m.`;
+            let cuerpo = 'Prueba exitosa: Ma\u00F1ana tus veh\u00EDculos pueden circular libremente.';
+            if (afectadas.length > 0) {
+                cuerpo = `\u{1F6AB} Restricci\u00F3n ma\u00F1ana (7:30 a.m. - 7:00 p.m.) para: ${afectadas.join(', ')}.`;
             }
             new Notification('Pico y Placa Pasto', { body: cuerpo });
         } else {
-            alert('Debes permitir las notificaciones en tu navegador y abrir la web desde https://.');
+            alert('Debes permitir las notificaciones en tu navegador.');
         }
     });
 
+    renderizarChips();
     actualizarVista();
 </script>
 
@@ -563,7 +716,6 @@
     import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
     import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-    // REEMPLAZA ESTOS DATOS CON LOS DE TU PROYECTO EN FIREBASE
     const firebaseConfig = {
         apiKey: "AIzaSyCoWMsQsRPj9ZGy7qMHJHR9AFS0YawIg9M",
         authDomain: "pico-y-placa-pasto-15969.firebaseapp.com",
@@ -585,12 +737,15 @@
         badgeNotif.style.color = '#166534';
     }
 
-    window.registrarDispositivoFCM = async function() {
-        const placa = document.getElementById('placa').value.trim().toUpperCase();
-        const digito = parseInt(placa.slice(-1), 10);
+    window.registrarDispositivoFCM = async function(silencioso = false) {
+        const pendiente = document.getElementById('placa').value.trim();
+        if (pendiente) {
+            document.getElementById('btn-agregar-placa').click();
+        }
 
-        if (isNaN(digito)) {
-            alert('Primero ingresa una placa v\u00E1lida (ej. ABC123) antes de activar.');
+        const lista = window.obtenerListaPlacas();
+        if (lista.length === 0) {
+            if (!silencioso) alert('Primero agrega al menos una placa (ej. ABC123 o LLI67A) antes de activar.');
             return;
         }
 
@@ -609,29 +764,35 @@
             });
 
             if (token) {
+                const digitosUnicos = [...new Set(lista.map(i => i.digito))];
                 await setDoc(doc(db, "suscripciones", token), {
                     token: token,
-                    placa: placa,
-                    digito: digito,
+                    placas: lista.map(i => i.placa),
+                    digitos: digitosUnicos,
+                    digito: digitosUnicos[0],
                     actualizado: new Date().toISOString()
                 });
 
                 localStorage.setItem('fcm_token', token);
                 badgeNotif.textContent = '\u2705 Vinculado en la nube';
                 badgeNotif.style.color = '#166534';
-                alert(`\u00A1Listo! Te avisaremos la noche anterior cuando la placa ${placa} tenga Pico y Placa.`);
+                if (!silencioso) {
+                    alert(`\u00A1Listo! Te avisaremos la noche anterior cuando cualquiera de tus placas (${lista.map(i => i.placa).join(', ')}) tenga Pico y Placa.`);
+                }
             }
         } catch (error) {
             console.error('Error al vincular FCM:', error);
-            alert('Error al conectar con Firebase. Verifica tus credenciales o abre la web mediante HTTPS.');
+            if (!silencioso) {
+                alert('Error al conectar con Firebase. Verifica tus credenciales o abre la web mediante HTTPS.');
+            }
         }
     };
 
-    document.getElementById('placa').addEventListener('change', async () => {
+    window.sincronizarNubeSiActivo = async function() {
         if (Notification.permission === 'granted' && localStorage.getItem('fcm_token')) {
-            await window.registrarDispositivoFCM();
+            await window.registrarDispositivoFCM(true);
         }
-    });
+    };
 </script>
 
 </body>
