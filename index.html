@@ -427,9 +427,12 @@
         return `${y}-${m}-${d}`;
     }
 
-    function esFinDeSemana(fecha) {
-        const dia = fecha.getDay();
-        return dia === 0 || dia === 6;
+    function esDomingo(fecha) {
+        return fecha.getDay() === 0;
+    }
+
+    function esSabado(fecha) {
+        return fecha.getDay() === 6;
     }
 
     function esFestivo(fecha) {
@@ -440,21 +443,22 @@
         const target = new Date(fechaObjetivo.getFullYear(), fechaObjetivo.getMonth(), fechaObjetivo.getDate());
         const base = new Date(FECHA_SEMILLA.getFullYear(), FECHA_SEMILLA.getMonth(), FECHA_SEMILLA.getDate());
 
-        if (esFinDeSemana(target) || esFestivo(target)) return null;
+        // No hay restricción sábados, domingos ni festivos
+        if (esDomingo(target) || esSabado(target) || esFestivo(target)) return null;
 
-        let diasSemana = 0;
+        let diasRotacion = 0;
         const paso = target >= base ? 1 : -1;
         let cursor = new Date(base);
 
         while (cursor.getTime() !== target.getTime()) {
             cursor.setDate(cursor.getDate() + paso);
-            // Avanza en todos los días de lunes a viernes (incluyendo festivos)
-            if (!esFinDeSemana(cursor)) {
-                diasSemana += paso;
+            // La rotación avanza de lunes a sábado (solo salta domingos)
+            if (!esDomingo(cursor)) {
+                diasRotacion += paso;
             }
         }
 
-        const indiceCiclo = (((INDICE_SEMILLA + diasSemana) % 5) + 5) % 5;
+        const indiceCiclo = (((INDICE_SEMILLA + diasRotacion) % 5) + 5) % 5;
         return CICLOS[indiceCiclo];
     }
 
