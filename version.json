@@ -3,6 +3,6 @@
   "url_apk": "https://github.com/joecabo7/pico-y-placa-pasto/releases/latest/download/PicoYPlaca.apk",
   "ota_version": "1.1.2",
   "url_ota": "https://joecabo7.github.io/pico-y-placa-pasto/dist.zip",
-  "checksum": "bca161efd27be1b80616741457c3654086584fbcfadcc9130ee6b66045bdb775",
+  "checksum": "2e2ad2f686413fa96595be95b6ce393249423178f21dc5a8bea52284ec858b3d",
   "notas": "Mejoras en el diseño, colores del calendario y notificaciones."
 }
