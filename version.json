@@ -3,6 +3,6 @@
   "url_apk": "https://github.com/joecabo7/pico-y-placa-pasto/releases/download/v1.1/pico-placa-pasto-v1.1.apk",
   "ota_version": "1.2.1",
   "url_ota": "https://joecabo7.github.io/pico-y-placa-pasto/dist.zip",
-  "checksum": "e256ddcd03392d085687c54997ea9b9a974bc8ef7a2f79d065ea9e2fa356c90d",
+  "checksum": "9d88ed4e199b6661e913017b79620bcf865751dba382fd16d2e962d1b8b9c2fb",
   "notas": "Arreglado el Status Bar."
 }
